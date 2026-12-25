@@ -100,7 +100,7 @@ const PR=["Berkesadaran (Mindful)","Bermakna (Meaningful)","Menggembirakan (Joyf
 const FL=[["jenjang","Jenjang",0,["SMK","SMA"]],["fase","Fase/Kelas",0,F],["sekolah","Satuan Pendidikan",0,"t","SMKN 2 PINRANG"],["prodi","Program/Konsentrasi Keahlian",0,"t","Teknik Jaringan Komputer dan Telekomunikasi"],["mapel","Mata Pelajaran",0,[...BANK.map(b=>b.n),LAIN]],["mapelLain","Nama mata pelajaran lainnya",0,"t",""],["semester","Semester",0,S],["elemen","Elemen Capaian Pembelajaran",0,[]],["pilih","Pilihan Topik (per elemen)",0,[]],["topik","Topik / Materi Pokok (bisa disunting)",0,"t"],["cp","Capaian Pembelajaran (CP)",0,"a"],["tp","Alur Tujuan Pembelajaran (ATP/TP), satu per baris",0,"a"],["sinkron","Otomatis sinkron",0,"c",true],["tahun","Tahun Ajaran",0,"t","2026/2027"],["waktu","Alokasi Waktu (contoh: 2 pertemuan x 3 x 45 menit)",0,"t","2 pertemuan x 3 x 45 menit"],["guru","Nama Guru",0,"t",""],["nipg","NIP Guru",0,"t",""],["ks","Kepala Sekolah",0,"t",""],["nipk","NIP Kepala Sekolah",0,"t",""],["kota","Kota",0,"t","Pinrang"],["tgl","Tanggal",0,"d",new Date().toISOString().slice(0,10)],
 ["dpl","Dimensi Profil Lulusan",1,"m:"+DPL.map((d,i)=>`DPL ${i+1} ${d}`).join("|"),["DPL 3 Penalaran Kritis","DPL 4 Kreativitas","DPL 5 Kolaborasi"]],["prinsip","Prinsip Pembelajaran Mendalam",1,"m:"+PR.join("|"),PR],["model","Model/Praktik Pedagogis",1,["Problem Based Learning (PBL)","Project Based Learning (PjBL)","Discovery Learning","Inkuiri Kolaboratif","Teaching Factory (TeFa)","Flipped Classroom"]],["mode","Mode Integrasi KKA",1,["Hybrid","Plugged","Unplugged"]],["bk","Pilar Berpikir Komputasional",1,"m:"+BK.join("|"),BK],["fokus","Fokus Pemanfaatan Koding & AI",1,"t","Algoritma/diagram alur dan AI sebagai asisten belajar yang diverifikasi"],
 ...[["kesiapan","Kesiapan Peserta Didik"],["karakter","Karakteristik Materi"],["lintas","Lintas Disiplin Ilmu"],["mitra","Kemitraan Pembelajaran"],["lingkungan","Lingkungan Pembelajaran"],["digital","Pemanfaatan Digital"],["kka","Uraian Integrasi KKA"]].map(x=>[...x,2,"a"]),
-["langkah","Langkah per pertemuan (## pertemuan, # tahap | menit)",3,"a"],
+["langkah","Langkah per pertemuan (baris: menit | guru | murid)",3,"a"],
 ...[["diag","Asesmen Awal (Diagnostik)"],["form","Asesmen Proses (Formatif)"],["sum","Asesmen Akhir (Sumatif)"],["rem","Remedial & Pengayaan"],["refG","Refleksi Guru"],["refS","Refleksi Peserta Didik"]].map(x=>[...x,4,"a"]),
 ["materi","Materi Secara Ringkas",5,"a"],["glos","Glosarium (Istilah: Pengertian)",5,"a"],["lkpdJ","Judul LKPD",5,"t"],["lkpdP","Petunjuk Pengerjaan",5,"a"],["lkpdA","Aktivitas/Tugas Kelompok (satu per baris)",5,"a"],["lkpdQ","Pertanyaan Analisis & Refleksi",5,"a"],["tampil","Tampilkan logo di dokumen",5,"c",true]];
 const $=id=>document.getElementById(id),v=id=>{const e=$(id);if(!e)return[...document.querySelectorAll(`[data-m="${id}"]:checked`)].map(x=>x.value);return e.type==="checkbox"?e.checked:e.value};
@@ -155,19 +155,75 @@ terapkan()}
 /* "2 pertemuan x 3 x 45 menit" */
 function alokasi(){const s=v("waktu").toLowerCase().replace(/×/g,"x"),p=s.match(/(\d+)\s*(pertemuan|ptm)/),sisa=p?s.replace(p[0],""):s,j=sisa.match(/(\d+)\s*(?:jp)?\s*x\s*(\d+)/),m=sisa.match(/(\d+)\s*menit/);
 return{n:Math.min(Math.max(p?+p[1]:1,1),20),menit:Math.min(j?j[1]*j[2]:m?+m[1]:135,600)}}
-function langkah(){const{n,menit}=alokasi(),T=v("topik"),tp=lines(v("tp")),ctx=v("jenjang")==="SMK"?"dunia kerja":"kehidupan sehari-hari";
-const w=[.1,.25,.4,.15].map(x=>Math.round(menit*x));w.push(menit-w.reduce((a,b)=>a+b,0));
-const fokus=i=>n===1?tp:n<=tp.length?tp.slice(Math.floor(i*tp.length/n),Math.floor((i+1)*tp.length/n)):[tp[Math.floor(i*tp.length/n)]||T];
-const out=[];for(let i=0;i<n;i++){const f=fokus(i).join(" "),tahap=n===1?"":i===0?"pengenalan konsep":i===n-1?"penguatan dan unjuk hasil":"pendalaman dan latihan";
-out.push(`## Pertemuan ${i+1} (${menit} menit)${tahap?": "+tahap:""}`,
-`# Pendahuluan | ${w[0]}`,"Salam, doa, dan presensi.",i?`Mengulas hasil pertemuan ${i} dan tindak lanjutnya.`:`Apersepsi ${T} dengan ${ctx} dan asesmen diagnostik singkat.`,"Menyampaikan tujuan dan pertanyaan pemantik.",
-`# Inti: Memahami | ${w[1]}`,`Mengamati sumber atau kasus tentang ${T}.`,`Diskusi terbimbing untuk fokus: ${f}`,
-`# Inti: Mengaplikasi | ${w[2]}`,`Kerja kelompok dengan ${v("model")} untuk fokus: ${f}`,`Menerapkan ${v("bk").join(", ")||"berpikir komputasional"} (mode ${v("mode")}).`,i===n-1?"Mempresentasikan produk akhir dan menerima umpan balik.":"Mengisi LKPD dan berbagi temuan sementara.",
-`# Inti: Merefleksi | ${w[3]}`,`Menuliskan hal yang dipahami, kesulitan, dan makna ${T} bagi diri.`,
-`# Penutup | ${w[4]}`,"Menyimpulkan bersama dan memberi apresiasi.",i===n-1?"Asesmen sumatif singkat, tindak lanjut, dan doa.":`Menyampaikan rencana pertemuan ${i+2} dan doa.`)}
+/* sintaks model: [nama fase, kegiatan guru, kegiatan murid] */
+const SINTAKS={
+PBL:[["Orientasi masalah","Menayangkan satu kasus nyata dan meminta murid menandai fakta serta hal yang belum diketahui.","Membaca kasus, menulis 3 fakta dan 2 pertanyaan."],["Mengorganisasi belajar","Membagi kelompok 4–5 orang dan peran: ketua, pencatat, pencari data, penyaji.","Menyepakati peran, target, dan batas waktu."],["Membimbing penyelidikan","Berkeliling, bertanya \"Apa buktinya?\" dan mencatat kelompok yang butuh bantuan.","Mengumpulkan data dari minimal 2 sumber dan mencatatnya di LKPD."],["Menyajikan hasil","Mengatur giliran presentasi 3 menit per kelompok atau pameran keliling.","Menyajikan solusi beserta alasan; kelompok lain memberi 1 pujian dan 1 saran."],["Mengevaluasi proses","Membandingkan solusi dan meluruskan miskonsepsi.","Memperbaiki jawaban berdasarkan masukan."]],
+PjBL:[["Pertanyaan mendasar","Mengajukan tantangan proyek dan contoh produk.","Merumuskan pertanyaan proyek dan kriteria berhasil."],["Merancang proyek","Memeriksa rancangan, alat, bahan, dan pembagian tugas.","Menulis rancangan, sketsa, dan daftar kebutuhan."],["Menyusun jadwal","Menetapkan titik periksa dan tenggat.","Membuat jadwal kerja dan penanggung jawab."],["Memantau pelaksanaan","Memeriksa kemajuan tiap kelompok dengan daftar cek.","Membuat produk dan mendokumentasikan proses."],["Menguji hasil","Menilai produk dengan rubrik.","Menguji, mempresentasikan, dan memperbaiki produk."],["Evaluasi pengalaman","Memimpin refleksi proyek.","Menuliskan keberhasilan, kendala, dan perbaikan."]],
+Discovery:[["Stimulasi","Menunjukkan fenomena atau contoh tanpa langsung memberi konsep.","Mengamati dan menyampaikan dugaan."],["Identifikasi masalah","Membantu memilih pertanyaan yang dapat diselidiki.","Menulis rumusan masalah dan hipotesis."],["Pengumpulan data","Menyediakan sumber dan lembar pengamatan.","Mencari, mengamati, atau mencoba, lalu mencatat data."],["Pengolahan dan pembuktian","Mengarahkan murid membandingkan data dengan hipotesis.","Mengelompokkan data, menemukan pola, dan menguji dugaan."],["Penarikan kesimpulan","Menguatkan konsep yang ditemukan.","Menyimpulkan dengan bahasa sendiri dan memberi contoh baru."]],
+Inkuiri:[["Orientasi dan pertanyaan","Menyajikan konteks dan memantik pertanyaan.","Menyusun pertanyaan penyelidikan bersama."],["Merencanakan","Menyetujui cara mencari jawaban.","Menentukan sumber, narasumber, dan pembagian tugas."],["Menyelidiki","Mendampingi dan memberi pertanyaan lanjutan.","Mengumpulkan serta memeriksa kebenaran informasi."],["Menyimpulkan bersama","Memfasilitasi diskusi antarkelompok.","Menyusun klaim, bukti, dan alasan."],["Mengomunikasikan","Memberi umpan balik.","Menyajikan temuan dan menanggapi pertanyaan."]],
+TeFa:[["Menerima order","Memberikan pesanan kerja sesuai standar industri.","Membaca spesifikasi dan bertanya kepada \"pelanggan\"."],["Merencanakan kerja","Memeriksa job sheet dan K3LH.","Menyusun langkah kerja, alat, bahan, dan estimasi waktu."],["Mendemonstrasikan","Mencontohkan prosedur baku.","Mengamati dan mencatat titik kritis."],["Memproduksi atau melayani","Mengawasi keselamatan dan mutu.","Bekerja sesuai prosedur dan mengisi job sheet."],["Kendali mutu","Memeriksa hasil dengan daftar cek standar.","Menilai sendiri dan memperbaiki yang belum sesuai."],["Menyerahkan dan evaluasi","Berperan sebagai penerima pesanan.","Menyerahkan hasil dan menjelaskan proses kerja."]],
+Flipped:[["Memeriksa bekal dari rumah","Memberi kuis 5 soal dari video atau bacaan.","Menjawab kuis dan menulis bagian yang belum dipahami."],["Klarifikasi","Menjelaskan hanya bagian yang banyak salah.","Bertanya dan saling menjelaskan berpasangan."],["Penerapan","Memberi kasus bertingkat: dasar, sedang, menantang.","Menyelesaikan kasus dalam kelompok."],["Umpan balik","Membahas strategi yang berbeda.","Menyajikan jawaban dan memperbaikinya."]]};
+function teknik(){const g=BANK.find(x=>x.n===v("mapel"))?.g,e=v("elemen");
+if(isPAI())return[
+["Membaca ayat contoh secara tartil, lalu talaqqi per penggalan.","Menirukan, lalu saling menyimak bacaan berpasangan dan menandai tajwid yang perlu diperbaiki.","Kartu ayat dan terjemah, lalu setoran hafalan bergiliran."],
+["Menjelaskan dalil dengan peta konsep dan contoh sehari-hari.","Memasangkan kartu dalil, makna, dan contoh perilaku.","Jurnal pengamatan perilaku iman."],
+["Menampilkan dua cerita pendek dengan sikap berlawanan.","Membandingkan kedua sikap dan bermain peran cara yang benar.","Skenario bermain peran dan rencana perubahan sikap."],
+["Memaparkan ketentuan, rukun, syarat, dan dalil dengan bagan.","Menguji kasus: sah atau tidak, disertai alasannya.","Simulasi atau praktik sesuai ketentuan."],
+["Bercerita dengan lini masa dan peta persebaran.","Menyusun urutan peristiwa dari kartu tokoh.","Poster lini masa dan teladan tokoh."]][EL.indexOf(e)]||["Menjelaskan konsep.","Berdiskusi.","Karya kelompok."];
+return{S:["Mendemonstrasikan fenomena atau menayangkan data.","Mengamati, menduga, dan mencatat variabel.","Laporan penyelidikan dengan tabel atau grafik."],
+P:["Mencontohkan gerak atau teknik secara bertahap.","Mencoba dalam kelompok kecil dan saling mengoreksi.","Unjuk kerja atau karya yang direkam."],
+K:["Mendemonstrasikan prosedur kerja beserta K3LH.","Mengamati lalu mengulang urutan kerja secara lisan.","Produk atau unjuk kerja sesuai job sheet."]}[g]||
+(v("mapel")==="Matematika"?["Membahas satu contoh sambil menyuarakan cara berpikir.","Mengerjakan soal serupa berpasangan dan menjelaskan tiap langkah.","Penyelesaian masalah kontekstual lengkap dengan alasan."]:
+/Bahasa/.test(mp())?["Memodelkan teks atau percakapan dan menandai ciri pentingnya.","Menemukan struktur dan kosakata kunci pada contoh lain.","Teks atau penampilan lisan hasil sendiri."]:
+["Menyajikan konsep dengan kasus singkat dan peta konsep.","Membaca sumber dan membuat peta konsep sendiri.","Analisis kasus disertai rekomendasi."])}
+const bagi=(total,bobot)=>{const s=bobot.reduce((a,b)=>a+b);let pakai=0;return bobot.map((b,i)=>{const m=i===bobot.length-1?total-pakai:Math.round(total*b/s);pakai+=m;return m})};
+function langkah(){const{n,menit}=alokasi(),T=v("topik"),tp=lines(v("tp")),[demo,latih,produk]=teknik(),md=v("mode"),bk=v("bk").join(", ")||"Dekomposisi",smk=v("jenjang")==="SMK",g=BANK.find(x=>x.n===v("mapel"))?.g;
+const key=Object.keys(SINTAKS).find(k=>v("model").includes(k))||"PBL",sx=SINTAKS[key],proyek=key==="PjBL"||key==="TeFa";
+const alat={Plugged:"ponsel/komputer dan lembar kerja digital",Unplugged:"kartu, kertas plano, dan spidol (tanpa perangkat)",Hybrid:"kertas plano ditambah ponsel/komputer bergantian"}[md];
+const w=bagi(menit,[10,25,40,15,10]),out=[];
+const tahap=(nama,m,rows)=>{out.push(`# ${nama} | ${m}`);const d=bagi(m,rows.map(r=>r[0]));rows.forEach((r,i)=>out.push(`${d[i]} | ${r[1]} | ${r[2]}`))};
+for(let i=0;i<n;i++){const fokus=tp.length?tp[Math.min(tp.length-1,Math.floor(i*tp.length/n))]:T,akhir=i===n-1;
+const fase=proyek&&n>1?sx.slice(Math.floor(i*sx.length/n),Math.max(Math.floor((i+1)*sx.length/n),Math.floor(i*sx.length/n)+1)):sx;
+out.push(`## Pertemuan ${i+1} dari ${n} (${menit} menit): ${T}`,`Fokus: ${n===1?tp.join(" "):fokus}`,
+`Siapkan: ${alat}; LKPD per kelompok; sumber belajar tentang topik; daftar hadir dan lembar observasi.`,`Atur kelas: meja berkelompok 4–5 murid dengan kemampuan beragam.`);
+tahap("Pendahuluan (berkesadaran)",w[0],[
+[3,"Memberi salam, menunjuk murid memimpin doa, memeriksa kehadiran dan kesiapan.","Berdoa, merapikan tempat belajar, menyiapkan alat."],
+[2,"Mengajak hening dan tarik napas, lalu menyampaikan tujuan dengan bahasa sederhana.","Menuliskan satu target pribadi."],
+[3,i?`Memberi 3 pertanyaan cepat tentang pertemuan ${i} dan membahas tugas rumah.`:`Asesmen awal: bertanya "Apa yang sudah kamu tahu tentang ${T}?"`,i?"Menjawab dan menunjukkan tugas rumah.":"Menulis jawaban di kertas tempel."],
+[2,`Mengajukan pertanyaan pemantik yang terkait ${smk?"dunia kerja":"kehidupan sehari-hari"}.`,"Menyampaikan pengalaman secara sukarela."]]);
+tahap("Inti 1: Memahami",w[1],[
+[4,demo,"Menyimak aktif dan mencatat kata kunci."],
+[4,"Memberi tugas membangun pemahaman dan mendampingi murid yang kesulitan.",latih],
+[2,"Mengecek pemahaman: murid mengacungkan 1–3 jari (bingung, ragu, paham).","Memberi tanda; yang paham membantu teman."]]);
+tahap("Inti 2: Mengaplikasi (bermakna dan menggembirakan)",w[2],[
+...fase.map(f=>[3,`[${f[0]}] ${f[1]}`,f[2]]),
+[3,`Praktik KKA (${md}): memandu ${bk} dengan ${alat}. ${v("fokus")}.`,"Memecah masalah menjadi bagian kecil, mencari pola, memilih informasi penting, lalu menggambar alur: Mulai → langkah → keputusan (ya/tidak) → selesai."],
+[2,"Menilai proses dengan lembar observasi: keaktifan, kerja sama, ketepatan.",`Menyelesaikan LKPD. Bentuk hasil kerja: ${produk}`]]);
+tahap("Inti 3: Merefleksi",w[3],[
+[2,"Memandu penilaian diri dan antarteman tanpa menghakimi.","Menilai kontribusi diri dan satu teman."],
+[2,"Meminta murid melengkapi 3 kalimat: Saya paham…, Saya masih bingung…, Saya akan…","Menulis refleksi di buku."],
+[1,"Menghubungkan jawaban murid dengan tujuan dan meluruskan miskonsepsi.","Memperbaiki catatan."]]);
+tahap("Penutup",w[4],[
+[3,"Meminta perwakilan menyimpulkan, lalu menegaskan 3 poin penting.","Menyimpulkan dengan kalimat sendiri."],
+[4,akhir?"Memberi asesmen sumatif singkat: 2 soal penerapan dan 1 soal alasan.":"Memberi tiket keluar: 1 soal penerapan.","Mengerjakan secara mandiri."],
+[3,"Memberi apresiasi, menjelaskan tugas luar kelas, dan menutup dengan doa.","Mencatat tugas dan berdoa."]]);
+out.push("# Di Luar Kelas | 0",
+akhir?`Proyek lanjutan (1 minggu): terapkan ${T} di ${smk?"bengkel, tempat praktik, atau dunia kerja":"rumah, sekolah, atau masyarakat"}.`:`Tugas sebelum pertemuan ${i+2} (20–30 menit): baca atau tonton sumber berikutnya dan bawa 1 pertanyaan.`,
+`Langkah murid: (1) pilih satu situasi nyata; (2) amati atau wawancarai satu orang dengan izin dan sopan; (3) catat temuan; (4) usulkan satu tindakan; (5) coba dan tulis hasilnya.`,
+`Bukti: catatan setengah halaman, foto kegiatan (tanpa wajah orang lain tanpa izin), atau rekaman suara 1 menit.`,
+`Peran orang tua: menanyakan apa yang dipelajari dan memberi paraf. Guru memeriksa di awal pertemuan berikutnya atau melalui grup kelas.`,
+"# Catatan Teknis Guru | 0",
+"Murid yang butuh bantuan: beri contoh setengah jadi, kosakata kunci, dan tutor sebaya.",
+"Murid yang cepat selesai: beri kasus baru dengan satu syarat tambahan atau minta menjadi penguji kelompok lain.",
+`Jika listrik atau internet terputus: gunakan versi tanpa perangkat (kartu langkah dan diagram di kertas).`,
+"Jika waktu kurang: presentasikan 2 kelompok saja, kelompok lain menempel hasilnya untuk dikomentari.",
+"Target ketercapaian: murid yang belum mencapai tujuan dicatat untuk remedial pada awal pertemuan berikutnya.",
+...(g==="K"||g==="P"?["Keselamatan: periksa alat, area kerja, dan kondisi murid sebelum praktik; hentikan kegiatan bila tidak aman."]:[]))}
 set("langkah",out.join("\n"))}
 function tabelLangkah(){let out="",rows=[];const tutup=()=>{if(rows.length)out+=`<table><tr><th width="22%">Tahap</th><th>Kegiatan</th><th width="12%">Menit</th></tr>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td><ul>${r[2].map(x=>`<li>${esc(x)}</li>`).join("")}</ul></td><td>${esc(r[1])}</td></tr>`).join("")}</table>`;rows=[]};
-for(const l of lines(v("langkah"))){if(l.startsWith("## ")){tutup();out+=`<p><b>${esc(l.slice(3))}</b></p>`}else if(l.startsWith("# ")){const[a,b=""]=l.slice(2).split("|");rows.push([a.trim(),b.trim(),[]])}else{if(!rows.length)rows.push(["Kegiatan","",[]]);rows[rows.length-1][2].push(l)}}tutup();return out}
+for(const l of lines(v("langkah"))){if(l.startsWith("## ")){tutup();out+=`<p><b>${esc(l.slice(3))}</b></p>`}
+else if(l.startsWith("# ")){const[a,m=""]=l.slice(2).split("|").map(x=>x.trim());rows.push([a,+m?m:"-",[]])}
+else{if(!rows.length)rows.push(["Persiapan","-",[]]);const c=l.split(" | ");rows[rows.length-1][2].push(c.length===3?`(${c[0]} menit) Guru: ${c[1]} Murid: ${c[2]}`:l)}}tutup();return out}
 function susun(){const T=v("topik")||"materi",M=mp(),tp=lines(v("tp")),g=BANK.find(x=>x.n===v("mapel"))?.g,bk=v("bk").join(", ")||"berpikir komputasional",md=v("mode"),smk=v("jenjang")==="SMK",ctx=smk?`dunia kerja ${v("prodi")}`:"kehidupan sehari-hari";
 const alat={Hybrid:"perangkat digital dipadukan dengan kartu/diagram kertas",Plugged:"komputer/ponsel, lembar kerja digital, dan asisten AI",Unplugged:"kartu, kertas plano, dan diagram alur tanpa perangkat"}[md];
 const praktik={S:"penyelidikan/pengumpulan data",P:"praktik dan unjuk kerja",K:"praktik kejuruan sesuai prosedur K3",U:"studi kasus dan diskusi"}[g]||"studi kasus";
@@ -209,7 +265,7 @@ $("doc").innerHTML=`<table class="nb"><tr><td width="15%">${im("logo",80,81)}</t
 `;
 $("paper").style.fontFamily=$("doc").style.fontFamily=v("font");fit();save()}
 function fit(){const w=$("wrap").clientWidth;if(!w)return;$("paper").style.zoom=w<800?w/800:1}
-function save(){try{const d={IMG:{},ver:4};for(const f of FL)d[f[0]]=v(f[0]);d.font=v("font");for(const k in IMG)if(IMG[k]!==ORI[k])d.IMG[k]=IMG[k];localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
+function save(){try{const d={IMG:{},ver:4,lv:2};for(const f of FL)d[f[0]]=v(f[0]);d.font=v("font");for(const k in IMG)if(IMG[k]!==ORI[k])d.IMG[k]=IMG[k];localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
 const ORI={...IMG},imgs=()=>document.querySelectorAll("[data-img]").forEach(e=>e.src=IMG[e.dataset.img]);
 function toast(m){const t=$("toast");t.textContent=m;t.classList.remove("hidden");setTimeout(()=>t.classList.add("hidden"),2500)}
 function build(){const N=["1. Identitas","2. DPL & KKA","3. Desain","4. Langkah","5. Asesmen","6. Materi & LKPD"];
@@ -235,7 +291,7 @@ const b64=btoa(String.fromCharCode(...[...new TextEncoder().encode(h)])).replace
 return`MIME-Version: 1.0\r\nContent-Type: multipart/related; boundary="${B}"\r\n\r\n`+[`Content-Location: file:///C:/rpp/doc.htm\r\nContent-Type: text/html; charset="utf-8"\r\nContent-Transfer-Encoding: base64\r\n\r\n${b64}`,...parts].map(p=>`--${B}\r\n${p}\r\n`).join("")+`--${B}--`}
 function init(){build();imgs();let simpan=null;try{simpan=localStorage.getItem(KEY)}catch(e){}defaults();
 try{const d=JSON.parse(simpan);if(d){Object.assign(IMG,d.IMG);const baru=d.ver!==4,isi=["jenjang","fase","semester","mapel","mapelLain","sekolah","prodi","tahun","guru","nipg","ks","nipk","kota","tgl"];
-for(const k of isi)if(k in d)set(k,d[k]);kur();susun();if(!baru){isiOpsi();set("elemen",d.elemen);isiTopik();for(const f of FL)if(f[0]in d)set(f[0],d[f[0]])}set("font",d.font||v("font"));vis();imgs();render()}}catch(e){}
+for(const k of isi)if(k in d)set(k,d[k]);kur();susun();if(!baru){isiOpsi();set("elemen",d.elemen);isiTopik();for(const f of FL)if(f[0]in d)set(f[0],d[f[0]])}if(d.lv!==2)langkah();set("font",d.font||v("font"));vis();imgs();render()}}catch(e){}
 for(const ev of["input","change"]){$("panel").addEventListener(ev,onEdit)}$("font").onchange=render;
 $("bReset").onclick=()=>{clearTimeout(timer);try{localStorage.removeItem(KEY)}catch(e){}Object.assign(IMG,ORI);imgs();defaults();toast("Kembali ke default")};
 $("bImg").onclick=()=>{Object.assign(IMG,ORI);imgs();render();toast("Logo direset")};
