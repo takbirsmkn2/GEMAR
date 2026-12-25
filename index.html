@@ -20,6 +20,9 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0d5c36}
 label.flex{align-items:center;min-height:36px}
 input[type=file]{max-width:100%}
 textarea#langkah{min-height:340px}#r_sinkron,#r_elemen,#r_pilih{grid-column:1/-1}
+#logoBar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-left:auto;background:#fff;border:1px solid #9fb5a7;border-radius:8px;padding:4px 10px}
+#logoBar input[type=file]{max-width:210px}
+@media (max-width:899px){#bar>#logoBar{grid-column:1/-1;margin:0}}
 #tabs{position:sticky;top:0;background:#fff;z-index:5}
 @media (max-width:899px){
  body{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
@@ -289,7 +292,8 @@ function docx(){let h=$("doc").innerHTML;const parts=[];for(const k of["logo","f
 h=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View></w:WordDocument></xml><![endif]--><style>@page S{size:595.3pt 841.9pt;margin:42pt}div.S{page:S}body{font-family:${v("font")};font-size:11pt}table{width:100%;border-collapse:collapse;margin-bottom:8pt}td,th{border:1px solid #333;padding:3pt 5pt;vertical-align:top;text-align:left}th{background:#ADD8E6}h3{font-size:12pt;background:#ADD8E6;color:#000}p,li,td,th,h3{font-family:${v("font")}}table.nb td{border:none}tr{page-break-inside:avoid}</style></head><body><div class="S">${h}</div></body></html>`;
 const b64=btoa(String.fromCharCode(...[...new TextEncoder().encode(h)])).replace(/.{76}/g,"$&\r\n"),B="----=_RPP";
 return`MIME-Version: 1.0\r\nContent-Type: multipart/related; boundary="${B}"\r\n\r\n`+[`Content-Location: file:///C:/rpp/doc.htm\r\nContent-Type: text/html; charset="utf-8"\r\nContent-Transfer-Encoding: base64\r\n\r\n${b64}`,...parts].map(p=>`--${B}\r\n${p}\r\n`).join("")+`--${B}--`}
-function init(){build();imgs();let simpan=null;try{simpan=localStorage.getItem(KEY)}catch(e){}defaults();
+function pindahLogo(){const d=document.createElement("div");d.id="logoBar";const c=$("r_tampil"),b=$("bImg"),u=document.querySelector('[data-up="logo"]').parentNode;d.append(c,u,b);$("bar").append(d);c.addEventListener("change",render)}
+function init(){build();pindahLogo();imgs();let simpan=null;try{simpan=localStorage.getItem(KEY)}catch(e){}defaults();
 try{const d=JSON.parse(simpan);if(d){Object.assign(IMG,d.IMG);const baru=d.ver!==4,isi=["jenjang","fase","semester","mapel","mapelLain","sekolah","prodi","tahun","guru","nipg","ks","nipk","kota","tgl"];
 for(const k of isi)if(k in d)set(k,d[k]);kur();susun();if(!baru){isiOpsi();set("elemen",d.elemen);isiTopik();for(const f of FL)if(f[0]in d)set(f[0],d[f[0]])}if(d.lv!==2)langkah();set("font",d.font||v("font"));vis();imgs();render()}}catch(e){}
 for(const ev of["input","change"]){$("panel").addEventListener(ev,onEdit)}$("font").onchange=render;
